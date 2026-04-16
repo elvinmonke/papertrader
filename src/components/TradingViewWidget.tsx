@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-export default function TradingViewWidget({ symbol = "NASDAQ:AAPL" }: { symbol?: string }) {
+export default function TradingViewWidget({ symbol = "CME_MINI:ES1!" }: { symbol?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -10,30 +10,34 @@ export default function TradingViewWidget({ symbol = "NASDAQ:AAPL" }: { symbol?:
     containerRef.current.innerHTML = "";
 
     const script = document.createElement("script");
-    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
-    script.type = "text/javascript";
+    script.src = "https://s3.tradingview.com/tv.js";
     script.async = true;
-    script.innerHTML = JSON.stringify({
-      autosize: true,
-      symbol,
-      interval: "D",
-      timezone: "Etc/UTC",
-      theme: "dark",
-      style: "1",
-      locale: "en",
-      backgroundColor: "rgba(10, 10, 10, 1)",
-      gridColor: "rgba(30, 30, 30, 1)",
-      allow_symbol_change: true,
-      calendar: false,
-      support_host: "https://www.tradingview.com",
-    });
-
+    script.onload = () => {
+      if (!(window as any).TradingView || !containerRef.current) return;
+      new (window as any).TradingView.widget({
+        autosize: true,
+        symbol,
+        interval: "D",
+        timezone: "Etc/UTC",
+        theme: "dark",
+        style: "1",
+        locale: "en",
+        toolbar_bg: "#0a0a0a",
+        backgroundColor: "#0a0a0a",
+        gridColor: "#1e1e1e",
+        enable_publishing: false,
+        allow_symbol_change: true,
+        container_id: "tradingview_chart",
+        hide_side_toolbar: false,
+        studies: [],
+      });
+    };
     containerRef.current.appendChild(script);
   }, [symbol]);
 
   return (
-    <div className="tradingview-widget-container h-full w-full" ref={containerRef}>
-      <div className="tradingview-widget-container__widget h-full w-full" />
+    <div className="h-full w-full" ref={containerRef}>
+      <div id="tradingview_chart" className="h-full w-full" />
     </div>
   );
 }

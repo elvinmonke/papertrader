@@ -29,7 +29,7 @@ export default function Dashboard() {
   );
   const [showForm, setShowForm] = useState(false);
   const [editTrade, setEditTrade] = useState<Trade | null>(null);
-  const [chartSymbol, setChartSymbol] = useState("NASDAQ:AAPL");
+  const [chartSymbol, setChartSymbol] = useState("CME_MINI:ES1!");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
